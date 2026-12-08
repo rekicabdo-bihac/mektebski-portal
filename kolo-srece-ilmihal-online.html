@@ -90,14 +90,14 @@ function playLetterFoundSound(){
   const now=audioCtx.currentTime;
   [659,784,988].forEach((hz,i)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),at=now+i*.09;osc.type='sine';osc.frequency.setValueAtTime(hz,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.13,at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+.24);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(at);osc.stop(at+.25)});
 }
-function renderScores(){ $('scoreboard').innerHTML=players.map((p,i)=>`<div class="player ${p.out?'out ':''}${i===turn&&!p.out?'active':''}"><b>${esc(p.name)}${i===turn&&!p.out?' ◀':''}</b><span>${p.score} bodova${p.out?' · ISPao/la':''}</span></div>`).join(''); $('turnName').textContent=players[turn]?.name||'';const hint=$('onlineTurnHint'),active=players[turn];if(hint&&roomCode&&active)hint.textContent=active.id===clientId?'Vaš je red. Ostali igrači čekaju da završite potez.':`Sada igra ${active.name}. Ostali će moći igrati kada dođe njihov red.` }
+function renderScores(){ $('scoreboard').innerHTML=players.map((p,i)=>`<div class="player ${p.out?'out ':''}${i===turn&&!p.out?'active':''}"><b>${esc(p.name)}${i===turn&&!p.out?' ◀':''}</b><span>${p.score} bodova${p.out?' · ISPao/la':''}</span></div>`).join(''); $('turnName').textContent=players[turn]?.name||'';const hint=$('onlineTurnHint'),active=players[turn],mine=!role||active?.id===clientId;if(hint&&roomCode&&active)hint.textContent=mine?'Vaš je red. Ostali igrači čekaju da završite potez.':`Sada igra ${active.name}. Ostali će moći igrati kada dođe njihov red.`;if(role==='host'||role==='player'){if($('spin'))$('spin').disabled=!mine||busy||gameOver;document.querySelectorAll('.answer,.letter').forEach(b=>b.disabled=!mine||b.classList.contains('used'));if($('solve'))$('solve').disabled=!mine||gameOver;if($('submitGuess'))$('submitGuess').disabled=!mine;if($('cancelGuess'))$('cancelGuess').disabled=!mine}}
 function renderPuzzle(){ $('puzzle').innerHTML=[...secret].map(ch=>ch===' '?'&nbsp;&nbsp;&nbsp;':(isPuzzleLetter(ch)?(shown.has(letterKey(ch))?esc(ch):'＿'):esc(ch))).join(' ') }
 function showLetters(){
   $('letterArea').classList.remove('hidden');
   const alphabet='A B C Č Ć D Đ E F G H I J K L M N O P R S Š T U V Z Ž'.split(' ');
   $('letters').innerHTML=alphabet.map(ch=>`<button class="letter ${used.has(letterKey(ch))?'used':''}" ${used.has(letterKey(ch))?'disabled':''} data-letter="${esc(ch)}">${esc(ch)}</button>`).join('');
   document.querySelectorAll('.letter:not(:disabled)').forEach(b=>b.onclick=()=>chooseLetter(b.dataset.letter));
-  $('solve').disabled=false; $('solve').classList.remove('hidden'); $('solve').onclick=solve;
+  const mine=!role||players[turn]?.id===clientId;$('letters').querySelectorAll('.letter').forEach(b=>b.disabled=b.disabled||!mine);$('solve').disabled=!mine; $('solve').classList.remove('hidden'); $('solve').onclick=solve;
 }
 function clearAnswerTimers(){if(answerWindow){clearTimeout(answerWindow);answerWindow=null}if(answerInterval){clearInterval(answerInterval);answerInterval=null}}
 function nextTurn(){
@@ -105,7 +105,7 @@ function nextTurn(){
   const alive=players.map((p,i)=>p.out?-1:i).filter(i=>i>=0);
   if(alive.length<=1){if(alive.length===1)awardWinner(alive[0],`${players[alive[0]].name} je ostao/la posljednji takmičar u igri.`);return}
   let n=turn; do{n=(n+1)%players.length}while(players[n].out); turn=n;
-  activeQ=null;points=0;busy=false;$('wheelCenter').innerHTML='ZAVRTI<br>KOLO';$('spinValue').textContent='Zavrti kolo za pitanje';$('spin').disabled=false;$('questionText').textContent='Zavrti kolo da dobiješ pitanje.';$('answers').innerHTML='';$('feedback').textContent='';$('letterArea').classList.add('hidden');$('solve').classList.add('hidden');$('solve').disabled=false;$('progress').textContent='';renderScores();if(role==='host')saveRoomState();
+  activeQ=null;points=0;busy=false;$('wheelCenter').innerHTML='ZAVRTI<br>KOLO';$('spinValue').textContent='Zavrti kolo za pitanje';$('spin').disabled=role==='host'&&players[turn]?.id!==clientId;$('questionText').textContent='Zavrti kolo da dobiješ pitanje.';$('answers').innerHTML='';$('feedback').textContent='';$('letterArea').classList.add('hidden');$('solve').classList.add('hidden');$('solve').disabled=false;$('progress').textContent='';renderScores();if(role==='host')saveRoomState();
 }
 function requestGameDisplay(){
  const root=document.documentElement;
