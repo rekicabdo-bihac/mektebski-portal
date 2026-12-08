@@ -105,7 +105,7 @@ function nextTurn(){
   const alive=players.map((p,i)=>p.out?-1:i).filter(i=>i>=0);
   if(alive.length<=1){if(alive.length===1)awardWinner(alive[0],`${players[alive[0]].name} je ostao/la posljednji takmičar u igri.`);return}
   let n=turn; do{n=(n+1)%players.length}while(players[n].out); turn=n;
-  activeQ=null;points=0;busy=false;$('wheelCenter').innerHTML='ZAVRTI<br>KOLO';$('spinValue').textContent='Zavrti kolo za pitanje';$('spin').disabled=false;$('questionText').textContent='Zavrti kolo da dobiješ pitanje.';$('answers').innerHTML='';$('feedback').textContent='';$('letterArea').classList.add('hidden');$('solve').classList.add('hidden');$('solve').disabled=false;$('progress').textContent='';renderScores();
+  activeQ=null;points=0;busy=false;$('wheelCenter').innerHTML='ZAVRTI<br>KOLO';$('spinValue').textContent='Zavrti kolo za pitanje';$('spin').disabled=false;$('questionText').textContent='Zavrti kolo da dobiješ pitanje.';$('answers').innerHTML='';$('feedback').textContent='';$('letterArea').classList.add('hidden');$('solve').classList.add('hidden');$('solve').disabled=false;$('progress').textContent='';renderScores();if(role==='host')saveRoomState();
 }
 function requestGameDisplay(){
  const root=document.documentElement;
