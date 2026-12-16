@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Digitalni mektebski centar",
+  "short_name": "Mektebski centar",
+  "lang": "bs",
+  "description": "Digitalni mektebski centar – Medžlis IZ Bihać",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f8f4",
+  "theme_color": "#08645f",
+  "icons": [
+    {
+      "src": "mekteb-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "mekteb-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
